@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Onde a 045NAFOTO fotografa · Pontos fixos</title>
+<meta name="description" content="Mapa dos pontos fixos onde a 045NAFOTO fotografa, com dias e horários.">
+<meta property="og:title" content="Onde a 045NAFOTO fotografa">
+<meta property="og:description" content="Pontos fixos, dias e horários. Passou por lá? Suas fotos estão no 045nafoto.com.br">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root{
+    --navy:#0a3550; --navy-2:#0e4566; --navy-3:#145a82;
+    --cyan:#33bfe6; --green:#25d366; --ink:#0f172a; --muted:#64748b;
+    --line:#e2e8f0; --bg:#f4f7fa; --card:#fff; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .mock{background:#fde68a;color:#78350f;font-size:13px;font-weight:600;text-align:center;padding:6px 12px}
+
+  header{background:var(--navy);color:#fff;padding:18px 20px 22px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1280px;margin:0 auto}
+  .brand{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;letter-spacing:.5px;text-decoration:none}
+  .brand b{color:var(--cyan)}
+  .top a.site{font-size:14px;opacity:.85;text-decoration:none;border:1px solid rgba(255,255,255,.3);padding:6px 12px;border-radius:999px}
+  .hero{max-width:1280px;margin:14px auto 0}
+  .eyebrow{color:var(--cyan);font-family:"Barlow Condensed",sans-serif;font-weight:600;letter-spacing:3px;font-size:15px;text-transform:uppercase}
+  h1{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(32px,5vw,52px);line-height:1;margin:4px 0 8px;text-transform:uppercase}
+  .hero p{margin:0;max-width:640px;color:#cbd5e1;font-size:15px;line-height:1.5}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);padding:6px 12px;border-radius:999px;font-size:13px;cursor:pointer;color:#fff;font-family:inherit}
+  .chip[aria-pressed="false"]{opacity:.45}
+  .dot{width:10px;height:10px;border-radius:50%}
+
+  main{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:380px 1fr;gap:20px;padding:20px}
+  #map{height:calc(100vh - 230px);min-height:460px;border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08);order:2;position:sticky;top:20px}
+  aside{order:1;display:flex;flex-direction:column;gap:14px}
+  .group-title{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin:6px 4px 0;display:flex;align-items:center;gap:8px}
+
+  .card{background:var(--card);border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;display:flex;gap:0;cursor:pointer;transition:box-shadow .2s,border-color .2s}
+  .card:hover{box-shadow:0 6px 20px rgba(10,53,80,.10)}
+  .card.active{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(51,191,230,.25)}
+  .card img{width:96px;object-fit:cover;flex-shrink:0;background:#e2e8f0}
+  .card .body{padding:12px 14px;flex:1;min-width:0}
+  .card h3{margin:0 0 4px;font-size:15px;line-height:1.25}
+  .when{font-size:13px;font-weight:600;color:var(--navy-3);display:flex;align-items:center;gap:6px}
+  .desc{font-size:13px;color:var(--muted);margin:6px 0 0;line-height:1.45}
+  .status{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;margin-top:8px;padding:3px 9px;border-radius:999px;background:#f1f5f9;color:#334155}
+  .status.live{background:#dcfce7;color:#166534}
+  .status.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#16a34a;animation:pulse 1.4s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.6)}100%{box-shadow:0 0 0 8px rgba(22,163,74,0)}}
+
+  .actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .btn{display:inline-flex;align-items:center;gap:6px;font:600 12.5px Inter,sans-serif;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;cursor:pointer;white-space:nowrap}
+  .btn:hover{border-color:#94a3b8}
+  .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+  .btn svg{width:14px;height:14px}
+
+  /* markers */
+  .pin{position:relative;width:38px;height:48px}
+  .pin .head{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+  .pin svg{position:absolute;left:10px;top:9px;width:18px;height:18px;color:#fff}
+  .pin.active .head{box-shadow:0 0 0 5px rgba(51,191,230,.45),0 3px 10px rgba(0,0,0,.35)}
+  .leaflet-tooltip.tip{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:8px 11px;box-shadow:0 6px 18px rgba(0,0,0,.25);font:500 12.5px Inter,sans-serif;width:250px;white-space:normal}
+  .leaflet-tooltip.tip b{display:block;font-size:13.5px;margin-bottom:2px}
+  .leaflet-tooltip.tip span{color:var(--cyan);font-weight:600}
+  .leaflet-tooltip-top.tip::before{border-top-color:var(--navy)}
+  .leaflet-popup-content-wrapper{border-radius:14px}
+  .leaflet-popup-content{margin:0;width:270px!important}
+  .pop img{width:100%;height:120px;object-fit:cover;border-radius:14px 14px 0 0;display:block}
+  .pop .in{padding:12px 14px 14px}
+  .pop h3{margin:0 0 4px;font-size:15px}
+
+  /* share sheet */
+  .sheet-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:flex-end;justify-content:center;z-index:2000}
+  .sheet-bg.open{display:flex}
+  .sheet{background:#fff;width:100%;max-width:420px;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+  @media(min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:20px}}
+  .sheet h4{margin:0 0 4px;font-size:16px}
+  .sheet p{margin:0 0 14px;font-size:13px;color:var(--muted)}
+  .sheet .opt{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:600 14px Inter,sans-serif;margin-bottom:8px;cursor:pointer;text-decoration:none;color:var(--ink)}
+  .sheet .opt:hover{background:#f8fafc}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .2s;z-index:3000;pointer-events:none}
+  .toast.show{opacity:1}
+
+  .wa{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:1500;display:flex;align-items:center;gap:8px;background:var(--green);color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:13px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(37,211,102,.45)}
+  .wa svg{width:20px;height:20px}
+  @media (max-width:480px){.card img{width:78px}.btn{padding:6px 9px;font-size:12px;gap:4px}.actions{gap:5px}}
+  footer{max-width:1280px;margin:0 auto;padding:4px 20px 100px;color:var(--muted);font-size:13px}
+
+  @media (max-width:900px){
+    main{grid-template-columns:1fr;padding:14px;gap:14px}
+    #map{order:1;position:relative;top:0;height:52vh;min-height:340px}
+    aside{order:2}
+    header{padding:14px 16px 18px}
+  }
+</style>
+</head>
+<body>
+
+<div class="mock">ESBOÇO · dados de exemplo, coordenadas fictícias</div>
+
+<header>
+  <div class="top">
+    <a class="brand" href="https://045nafoto.com.br">045<b>NAFOTO</b></a>
+    <a class="site" href="https://045nafoto.com.br">Ver minhas fotos →</a>
+  </div>
+  <div class="hero">
+    <div class="eyebrow">Pontos fixos de fotografia</div>
+    <h1>Onde a 045 fotografa</h1>
+    <p>Passe por um destes pontos nos dias e horários indicados e depois encontre suas fotos no site, até pela selfie.</p>
+    <div class="legend" id="legend"></div>
+  </div>
+</header>
+
+<main>
+  <div id="map" role="region" aria-label="Mapa dos pontos"></div>
+  <aside id="list"></aside>
+</main>
+
+<footer>Horários podem mudar com chuva ou eventos. Na dúvida, chame no WhatsApp.</footer>
+
+<a class="wa" id="wa" target="_blank" rel="noopener">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>
+  Fale comigo no WhatsApp
+</a>
+
+<div class="sheet-bg" id="sheet" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <h4 id="sheetTitle">Compartilhar</h4>
+    <p id="sheetSub"></p>
+    <a class="opt" id="shareWa" target="_blank" rel="noopener">💬 Enviar pelo WhatsApp</a>
+    <button class="opt" id="shareCopy">🔗 Copiar link do ponto</button>
+    <button class="opt" id="shareClose" style="justify-content:center;color:var(--muted)">Fechar</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* =====================================================================
+   EDITE AQUI: configurações e pontos
+   ===================================================================== */
+const CONFIG = {
+  whatsapp: "5545991150045",
+  mensagemWhats: "Olá! Vi o mapa de pontos da 045NAFOTO e tenho uma dúvida.",
+  site: "https://045nafoto.com.br",
+  // horário padrão de todos os pontos (pode ser trocado em cada ponto)
+  horario: { dias: [0], inicio: "08:00", fim: "11:00" }   // 0 = domingo ... 6 = sábado
+};
+
+const GRUPOS = {
+  parada: { nome: "Restaurante Parada 277", cor: "#22c55e" },
+  br277:  { nome: "Retas e Curvas BR-277",  cor: "#33bfe6" }
+};
+
+// ATENÇÃO: coordenadas de EXEMPLO. Trocar pelas reais.
+const PONTOS = [
+  { id: "parada-277", grupo: "parada", nome: "Restaurante Parada 277",
+    lat: -25.2905, lng: -54.0745, foto: "img/parada.jpg",
+    descricao: "Ponto de encontro dos motociclistas. Fotos na chegada e na saída do estacionamento." },
+  { id: "curva-1", grupo: "br277", nome: "Curva 1 · BR-277", lat: -25.2830, lng: -54.0560, foto: "img/estrada.jpg",
+    descricao: "Curva longa à direita, sentido Matelândia. Fotos de inclinação." },
+  { id: "curva-2", grupo: "br277", nome: "Curva 2 · BR-277", lat: -25.2715, lng: -54.0385, foto: "img/estrada.jpg",
+    descricao: "Sequência de curvas em descida. Ótima para fotos de grupo." },
+  { id: "reta-km664", grupo: "br277", nome: "Reta do km 664 · BR-277", lat: -25.2610, lng: -54.0190, foto: "img/estrada.jpg",
+    descricao: "Reta com acostamento largo, próxima ao SAU 6. Fotos de frente." },
+  { id: "curva-3", grupo: "br277", nome: "Curva 3 · BR-277", lat: -25.2515, lng: -54.0030, foto: "img/estrada.jpg",
+    descricao: "Curva fechada antes de Matelândia. Fotos com paisagem ao fundo." }
+];
+/* ===================================================================== */
+
+const DIAS = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+const DIAS_PL = ["Domingos","Segundas","Terças","Quartas","Quintas","Sextas","Sábados"];
+const $ = s => document.querySelector(s);
+const hora = h => h.replace(":00","h").replace(/^0/,"").replace(/:(\d\d)$/,"h$1");
+const horarioDe = p => p.horario || CONFIG.horario;
+const textoHorario = p => { const h = horarioDe(p); return `${h.dias.map(d=>DIAS_PL[d]).join(" e ")}, ${hora(h.inicio)} às ${hora(h.fim)}`; };
+
+function agoraBR(){
+  const parts = new Intl.DateTimeFormat("en-US",{timeZone:"America/Sao_Paulo",weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const g = t => parts.find(x=>x.type===t).value;
+  const wd = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(g("weekday"));
+  return { wd, min: (+g("hour")%24)*60 + +g("minute"), date: new Date(+g("year"), +g("month")-1, +g("day")) };
+}
+const toMin = t => { const [h,m] = t.split(":").map(Number); return h*60+m; };
+function status(p){
+  const h = horarioDe(p), n = agoraBR();
+  if (h.dias.includes(n.wd) && n.min >= toMin(h.inicio) && n.min < toMin(h.fim)) return { live:true, txt:"Fotografando agora" };
+  for (let i=0;i<8;i++){
+    const wd = (n.wd+i)%7;
+    if (!h.dias.includes(wd)) continue;
+    if (i===0 && n.min >= toMin(h.inicio)) continue;
+    const d = new Date(n.date); d.setDate(d.getDate()+i);
+    const quando = i===0 ? "hoje" : i===1 ? "amanhã" : `${DIAS[wd]}, ${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}`;
+    return { live:false, txt:`Próxima vez: ${quando}, ${hora(h.inicio)}` };
+  }
+  return { live:false, txt:"" };
+}
+
+const linkPonto = p => location.href.split(/[?#]/)[0] + "?ponto=" + p.id;
+const rota = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
+const waze = p => `https://waze.com/ul?ll=${p.lat},${p.lng}&navigate=yes`;
+const ico = {
+  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  nav:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg>',
+  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
+  img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>'
+};
+function acoes(p){
+  return `<div class="actions">
+    <a class="btn primary" href="${rota(p)}" target="_blank" rel="noopener">${ico.nav} Como chegar</a>
+    <a class="btn" href="${waze(p)}" target="_blank" rel="noopener">Waze</a>
+    <button class="btn" data-share="${p.id}">${ico.share} Compartilhar</button>
+    <a class="btn" href="${p.album || CONFIG.site}" target="_blank" rel="noopener">${ico.img} Ver fotos</a>
+  </div>`;
+}
+
+/* map */
+const map = L.map("map", { scrollWheelZoom: false, zoomControl: true });
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+}).addTo(map);
+map.on("focus", () => map.scrollWheelZoom.enable());
+
+const markers = {}, layers = {};
+Object.keys(GRUPOS).forEach(g => layers[g] = L.layerGroup().addTo(map));
+
+PONTOS.forEach(p => {
+  const cor = GRUPOS[p.grupo].cor;
+  const icon = L.divIcon({ className:"", iconSize:[38,48], iconAnchor:[19,46], popupAnchor:[0,-42], tooltipAnchor:[0,-44],
+    html:`<div class="pin" data-pin="${p.id}"><div class="head" style="background:${cor}"></div>${ico.cam}</div>` });
+  const m = L.marker([p.lat,p.lng], { icon, title: p.nome, alt: p.nome }).addTo(layers[p.grupo]);
+  m.bindTooltip(`<b>${p.nome}</b><span>${textoHorario(p)}</span><br>${p.descricao}`, { className:"tip", direction:"top", opacity:1 });
+  m.bindPopup(() => {
+    const s = status(p);
+    return `<div class="pop">${p.foto?`<img src="${p.foto}" alt="">`:""}<div class="in">
+      <h3>${p.nome}</h3><div class="when">${ico.clock} ${textoHorario(p)}</div>
+      <p class="desc">${p.descricao}</p>${s.txt?`<span class="status ${s.live?"live":""}">${s.txt}</span>`:""}${acoes(p)}</div></div>`;
+  }, { maxWidth: 300, autoPanPadding: [24, 24] });
+  m.on("popupopen", () => { m.closeTooltip(); ativar(p.id, false); });
+  markers[p.id] = m;
+});
+const bounds = L.latLngBounds(PONTOS.map(p => [p.lat,p.lng]));
+map.fitBounds(bounds, { padding:[50,50] });
+
+/* legend + list */
+const legend = $("#legend"), list = $("#list");
+Object.entries(GRUPOS).forEach(([g,info]) => {
+  const b = document.createElement("button");
+  b.className = "chip"; b.setAttribute("aria-pressed","true");
+  b.innerHTML = `<span class="dot" style="background:${info.cor}"></span>${info.nome}`;
+  b.onclick = () => {
+    const on = b.getAttribute("aria-pressed") !== "true";
+    b.setAttribute("aria-pressed", on);
+    on ? layers[g].addTo(map) : map.removeLayer(layers[g]);
+    document.querySelectorAll(`[data-grupo="${g}"]`).forEach(el => el.style.display = on ? "" : "none");
+  };
+  legend.appendChild(b);
+
+  const t = document.createElement("div");
+  t.className = "group-title"; t.dataset.grupo = g;
+  t.innerHTML = `<span class="dot" style="background:${info.cor}"></span>${info.nome}`;
+  list.appendChild(t);
+  PONTOS.filter(p => p.grupo === g).forEach(p => {
+    const s = status(p);
+    const c = document.createElement("article");
+    c.className = "card"; c.id = "card-" + p.id; c.dataset.grupo = g;
+    c.innerHTML = `${p.foto?`<img src="${p.foto}" alt="" loading="lazy">`:""}<div class="body">
+      <h3>${p.nome}</h3><div class="when">${ico.clock} ${textoHorario(p)}</div>
+      <p class="desc">${p.descricao}</p>${s.txt?`<span class="status ${s.live?"live":""}">${s.txt}</span>`:""}${acoes(p)}</div>`;
+    c.addEventListener("click", e => { if (e.target.closest("a,button")) return; abrir(p.id); });
+    list.appendChild(c);
+  });
+});
+
+function ativar(id, scroll){
+  document.querySelectorAll(".card.active,.pin.active").forEach(e => e.classList.remove("active"));
+  const c = $("#card-"+id); if (c){ c.classList.add("active"); if (scroll) c.scrollIntoView({behavior:"smooth",block:"nearest"}); }
+  const pin = document.querySelector(`[data-pin="${id}"]`); if (pin) pin.classList.add("active");
+}
+function abrir(id){
+  const p = PONTOS.find(x => x.id === id); if (!p) return;
+  if (innerWidth <= 900) $("#map").scrollIntoView({behavior:"smooth"});
+  map.flyTo([p.lat,p.lng], 15, { duration: .8 });
+  map.once("moveend", () => markers[id].openPopup());
+  ativar(id, false);
+}
+
+/* share */
+const toast = msg => { const t=$("#toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2000); };
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-share]"); if (!b) return;
+  const p = PONTOS.find(x => x.id === b.dataset.share);
+  const url = linkPonto(p);
+  const texto = `📸 ${p.nome}: a 045NAFOTO fotografa aqui (${textoHorario(p).toLowerCase()}).\nLocalização: https://maps.google.com/?q=${p.lat},${p.lng}\nMapa completo: ${url}`;
+  if (navigator.share && matchMedia("(pointer:coarse)").matches) {
+    try { await navigator.share({ title: p.nome, text: texto, url }); return; } catch(_) { return; }
+  }
+  $("#sheetTitle").textContent = "Compartilhar " + p.nome;
+  $("#sheetSub").textContent = textoHorario(p);
+  $("#shareWa").href = "https://wa.me/?text=" + encodeURIComponent(texto);
+  $("#shareCopy").onclick = async () => { try { await navigator.clipboard.writeText(url); toast("Link copiado"); } catch(_) { prompt("Copie o link:", url); } };
+  $("#sheet").classList.add("open");
+});
+$("#shareClose").onclick = () => $("#sheet").classList.remove("open");
+$("#sheet").onclick = e => { if (e.target.id === "sheet") $("#sheet").classList.remove("open"); };
+
+$("#wa").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(CONFIG.mensagemWhats)}`;
+
+const q = new URLSearchParams(location.search).get("ponto");
+if (q) setTimeout(() => abrir(q), 400);
+</script>
+</body>
+</html>
