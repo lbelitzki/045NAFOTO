@@ -59,6 +59,18 @@
   .btn:hover{border-color:#94a3b8}
   .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
   .btn svg{width:14px;height:14px}
+  .album{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--navy);color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+  .album:hover{background:var(--navy-3)}
+  .leaflet-container a.album{color:#fff}
+  .leaflet-container a.btn{color:var(--ink)}
+  .album svg{width:20px;height:20px;color:var(--cyan);flex-shrink:0}
+  .album span{flex:1;display:flex;flex-direction:column;line-height:1.2}
+  .album small{font-weight:500;font-size:12px;color:var(--cyan)}
+  .album b{font-size:18px}
+  .actions .btn.primary{background:#fff;color:var(--ink);border-color:var(--line)}
+  .pophoto{position:relative;display:block}
+  .pophoto span{position:absolute;left:10px;bottom:10px;background:rgba(10,53,80,.85);color:#fff;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+  .leaflet-tooltip.tip em{display:block;margin-top:6px;font-style:normal;color:var(--cyan);font-weight:600}
 
   /* markers */
   .pin{position:relative;width:38px;height:48px}
@@ -153,9 +165,13 @@ const CONFIG = {
   horario: { dias: [0], inicio: "08:00", fim: "11:00" }   // 0 = domingo ... 6 = sábado
 };
 
+// ultimoAlbum: troque aqui a cada álbum novo (vale para todos os pontos do grupo).
+// Um ponto também pode ter o seu próprio "ultimoAlbum", que tem prioridade.
 const GRUPOS = {
-  parada: { nome: "Restaurante Parada 277", cor: "#22c55e" },
-  br277:  { nome: "Retas e Curvas BR-277",  cor: "#33bfe6" }
+  parada: { nome: "Restaurante Parada 277", cor: "#22c55e",
+    ultimoAlbum: { data: "29/11", url: "https://045nafoto.com.br/album/2c0b60-restaurante-parada-br-277-2911-domingo" } },
+  br277:  { nome: "Retas e Curvas BR-277",  cor: "#33bfe6",
+    ultimoAlbum: { data: "06/12", url: "https://045nafoto.com.br/album/2c9841-retas-e-curvas-br277-0612-domingo" } }
 };
 
 // ATENÇÃO: coordenadas de EXEMPLO. Trocar pelas reais.
@@ -179,6 +195,7 @@ const DIAS_PL = ["Domingos","Segundas","Terças","Quartas","Quintas","Sextas","S
 const $ = s => document.querySelector(s);
 const hora = h => h.replace(":00","h").replace(/^0/,"").replace(/:(\d\d)$/,"h$1");
 const horarioDe = p => p.horario || CONFIG.horario;
+const albumDe = p => p.ultimoAlbum || GRUPOS[p.grupo].ultimoAlbum;
 const textoHorario = p => { const h = horarioDe(p); return `${h.dias.map(d=>DIAS_PL[d]).join(" e ")}, ${hora(h.inicio)} às ${hora(h.fim)}`; };
 
 function agoraBR(){
@@ -212,12 +229,15 @@ const ico = {
   share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
   img:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>'
 };
+function botaoAlbum(p){
+  const a = albumDe(p); if (!a) return "";
+  return `<a class="album" href="${a.url}" target="_blank" rel="noopener">${ico.img}<span>Ver último álbum<small>${a.data}</small></span><b>→</b></a>`;
+}
 function acoes(p){
-  return `<div class="actions">
+  return `${botaoAlbum(p)}<div class="actions">
     <a class="btn primary" href="${rota(p)}" target="_blank" rel="noopener">${ico.nav} Como chegar</a>
     <a class="btn" href="${waze(p)}" target="_blank" rel="noopener">Waze</a>
     <button class="btn" data-share="${p.id}">${ico.share} Compartilhar</button>
-    <a class="btn" href="${p.album || CONFIG.site}" target="_blank" rel="noopener">${ico.img} Ver fotos</a>
   </div>`;
 }
 
@@ -237,10 +257,12 @@ PONTOS.forEach(p => {
   const icon = L.divIcon({ className:"", iconSize:[38,48], iconAnchor:[19,46], popupAnchor:[0,-42], tooltipAnchor:[0,-44],
     html:`<div class="pin" data-pin="${p.id}"><div class="head" style="background:${cor}"></div>${ico.cam}</div>` });
   const m = L.marker([p.lat,p.lng], { icon, title: p.nome, alt: p.nome }).addTo(layers[p.grupo]);
-  m.bindTooltip(`<b>${p.nome}</b><span>${textoHorario(p)}</span><br>${p.descricao}`, { className:"tip", direction:"top", opacity:1 });
+  m.bindTooltip(`<b>${p.nome}</b><span>${textoHorario(p)}</span><br>${p.descricao}${albumDe(p)?`<em>📷 Último álbum: ${albumDe(p).data} · clique no ponto</em>`:""}`, { className:"tip", direction:"top", opacity:1 });
   m.bindPopup(() => {
     const s = status(p);
-    return `<div class="pop">${p.foto?`<img src="${p.foto}" alt="">`:""}<div class="in">
+    const a = albumDe(p);
+    const img = p.foto ? `<img src="${p.foto}" alt="">` : "";
+    return `<div class="pop">${a && img ? `<a class="pophoto" href="${a.url}" target="_blank" rel="noopener">${img}<span>Ver álbum de ${a.data}</span></a>` : img}<div class="in">
       <h3>${p.nome}</h3><div class="when">${ico.clock} ${textoHorario(p)}</div>
       <p class="desc">${p.descricao}</p>${s.txt?`<span class="status ${s.live?"live":""}">${s.txt}</span>`:""}${acoes(p)}</div></div>`;
   }, { maxWidth: 300, autoPanPadding: [24, 24] });
