@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Onde a 045NAFOTO fotografa · Pontos fixos</title>
+<title>045NAFOTO · Pontos, agenda e eventos</title>
 <meta name="description" content="Mapa dos pontos fixos onde a 045NAFOTO fotografa, com dias e horários.">
 <meta property="og:title" content="Onde a 045NAFOTO fotografa">
 <meta property="og:description" content="Pontos fixos, dias e horários. Passou por lá? Suas fotos estão no 045nafoto.com.br">
@@ -34,7 +34,7 @@
   .dot{width:10px;height:10px;border-radius:50%}
 
   main{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:380px 1fr;gap:20px;padding:20px}
-  #map{height:calc(100vh - 230px);min-height:460px;border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08);order:2;position:sticky;top:20px}
+  #map{height:calc(100vh - 140px);min-height:460px;border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08);order:2;position:sticky;top:70px}
   aside{order:1;display:flex;flex-direction:column;gap:14px}
   .group-title{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin:6px 4px 0;display:flex;align-items:center;gap:8px}
 
@@ -99,6 +99,61 @@
   .wa{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:1500;display:flex;align-items:center;gap:8px;background:var(--green);color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:13px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(37,211,102,.45)}
   .wa svg{width:20px;height:20px}
   @media (max-width:480px){.card img{width:78px}.btn{padding:6px 9px;font-size:12px;gap:4px}.actions{gap:5px}}
+  .tabs{position:sticky;top:0;z-index:1000;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(15,23,42,.04)}
+  .tabs-in{max-width:1280px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0 14px;scrollbar-width:none}
+  .tabs-in::-webkit-scrollbar{display:none}
+  .tabs button{flex-shrink:0;background:none;border:0;border-bottom:3px solid transparent;padding:14px 12px 11px;font:600 14px Inter,sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap}
+  .tabs button:hover{color:var(--ink)}
+  .tabs button[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--cyan)}
+  .tab[hidden]{display:none!important}
+  .page{max-width:1280px;margin:0 auto;padding:20px 20px 10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .empty{background:#fff;border:1px dashed #cbd5e1;border-radius:var(--radius);padding:28px;text-align:center;color:var(--muted);font-size:14px}
+  .empty .btn{margin-top:12px}
+
+  .ev{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+  .ev .cover{position:relative;height:150px;background:linear-gradient(135deg,var(--navy),var(--navy-3))}
+  .ev .cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .datebox{position:absolute;left:12px;top:12px;background:#fff;border-radius:12px;padding:6px 10px;text-align:center;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+  .datebox b{display:block;font:700 24px "Barlow Condensed",sans-serif;color:var(--navy)}
+  .datebox span{font-size:11px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:1px}
+  .cat{position:absolute;right:12px;top:12px;background:rgba(10,53,80,.85);color:#fff;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px}
+  .ev .body{padding:14px 16px 16px;flex:1;display:flex;flex-direction:column}
+  .ev h3{margin:0 0 6px;font-size:16px}
+  .meta{font-size:13px;color:var(--navy-3);font-weight:600;display:flex;flex-direction:column;gap:3px}
+  .ev .actions{margin-top:auto;padding-top:10px}
+
+  .day{margin-bottom:22px}
+  .day h2{font:700 24px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.5px;color:var(--navy);margin:0 0 10px;display:flex;align-items:center;gap:10px}
+  .day h2 small{font:600 12px Inter,sans-serif;color:#fff;background:var(--cyan);padding:3px 9px;border-radius:999px;text-transform:none;letter-spacing:0}
+  .slot{background:#fff;border:1px solid var(--line);border-radius:14px;display:flex;gap:14px;padding:12px 14px;margin-bottom:10px;align-items:flex-start}
+  .slot .time{flex-shrink:0;width:74px;font:700 20px "Barlow Condensed",sans-serif;color:var(--navy);line-height:1.05}
+  .slot .time small{display:block;font:500 12px Inter,sans-serif;color:var(--muted)}
+  .slot .info{flex:1;min-width:0}
+  .slot h3{margin:0 0 2px;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e0f2fe;color:#075985}
+  .tag.ponto{background:#dcfce7;color:#166534}
+
+  .person{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;text-align:center}
+  .avatar{width:96px;height:96px;border-radius:50%;margin:0 auto 12px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font:700 34px "Barlow Condensed",sans-serif;overflow:hidden}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .person h3{margin:0;font-size:17px}
+  .person .role{color:var(--cyan);font-weight:700;font-size:13px;margin:2px 0 8px;text-transform:uppercase;letter-spacing:1px}
+  .person .actions{justify-content:center}
+
+  .steps{list-style:none;padding:0;margin:0 0 26px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;counter-reset:passo}
+  .steps li{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;counter-increment:passo;position:relative}
+  .steps li::before{content:counter(passo);display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;font:700 20px "Barlow Condensed",sans-serif;margin-bottom:10px}
+  .steps h3{margin:0 0 6px;font-size:15px}
+  .faq h2,.help-cta h2{font:700 22px "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--navy);margin:0 0 10px}
+  .faq details{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:0 16px}
+  .faq summary{cursor:pointer;font-weight:600;font-size:15px;padding:14px 0}
+  .faq details p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.5}
+  .help-cta{margin-top:22px;background:var(--navy);color:#fff;border-radius:var(--radius);padding:20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+  .help-cta h2{color:#fff;margin:0}
+  .help-cta .btn{font-size:14px;padding:10px 16px}
+  .btn.green{background:var(--green);border-color:var(--green);color:#fff}
+
   footer{max-width:1280px;margin:0 auto;padding:4px 20px 100px;color:var(--muted);font-size:13px}
 
   @media (max-width:900px){
@@ -106,6 +161,8 @@
     #map{order:1;position:relative;top:0;height:52vh;min-height:340px}
     aside{order:2}
     header{padding:14px 16px 18px}
+    .page{padding:14px 14px 10px}
+    .grid{grid-template-columns:1fr}
   }
 </style>
 </head>
@@ -119,16 +176,31 @@
     <a class="site" href="https://045nafoto.com.br">Ver minhas fotos →</a>
   </div>
   <div class="hero">
-    <div class="eyebrow">Pontos fixos de fotografia</div>
-    <h1>Onde a 045 fotografa</h1>
-    <p>Passe por um destes pontos nos dias e horários indicados e depois encontre suas fotos no site, até pela selfie.</p>
+    <div class="eyebrow" id="heroEyebrow">Pontos fixos de fotografia</div>
+    <h1 id="heroTitle">Onde a 045 fotografa</h1>
+    <p id="heroText">Passe por um destes pontos nos dias e horários indicados e depois encontre suas fotos no site, até pela selfie.</p>
   </div>
 </header>
 
-<main>
+<nav class="tabs" role="tablist" aria-label="Seções">
+  <div class="tabs-in">
+    <button role="tab" data-tab="mapa">Mapa dos pontos</button>
+    <button role="tab" data-tab="agenda">Fim de semana</button>
+    <button role="tab" data-tab="eventos">Próximos eventos</button>
+    <button role="tab" data-tab="equipe">Nossa equipe</button>
+    <button role="tab" data-tab="ajuda">Como comprar</button>
+  </div>
+</nav>
+
+<main class="tab" id="tab-mapa" role="tabpanel">
   <div id="map" role="region" aria-label="Mapa dos pontos"></div>
   <aside id="list"></aside>
 </main>
+
+<section class="tab page" id="tab-agenda" role="tabpanel" hidden><div id="agenda"></div></section>
+<section class="tab page" id="tab-eventos" role="tabpanel" hidden><div id="eventos" class="grid"></div></section>
+<section class="tab page" id="tab-equipe" role="tabpanel" hidden><div id="equipe" class="grid team"></div></section>
+<section class="tab page" id="tab-ajuda" role="tabpanel" hidden><div id="ajuda"></div></section>
 
 <footer>Horários podem mudar com chuva ou eventos. Na dúvida, chame no WhatsApp.</footer>
 
@@ -355,6 +427,7 @@ function ativar(id, scroll){
 }
 function abrir(id){
   const p = PONTOS.find(x => x.id === id); if (!p) return;
+  if (abaAtual !== "mapa") mostrarAba("mapa");
   if (innerWidth <= 900) $("#map").scrollIntoView({behavior:"smooth"});
   map.flyTo([p.lat,p.lng], 15, { duration: .8 });
   map.once("moveend", () => markers[id].openPopup());
@@ -382,15 +455,155 @@ $("#sheet").onclick = e => { if (e.target.id === "sheet") $("#sheet").classList.
 
 $("#wa").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(CONFIG.mensagemWhats)}`;
 
+/* ===================== outras abas ===================== */
+const MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const esc2 = t => (t||"").trim().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const ehLink = t => /^https?:\/\//i.test((t||"").trim());
+const ativo = t => /^(true|verdadeiro|sim|x|1)$/i.test((t||"").trim());
+let EVENTOS = [], EQUIPE = [], AJUDA = [];
+
+function lerData(t, hoje){
+  const m = (t||"").match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/); if (!m) return null;
+  let ano = m[3] ? +m[3] : hoje.getFullYear(); if (ano < 100) ano += 2000;
+  let d = new Date(ano, +m[2]-1, +m[1]);
+  if (!m[3] && d < hoje) d = new Date(ano+1, +m[2]-1, +m[1]);
+  return d;
+}
+function porCabecalho(tab){
+  const [cab, ...linhas] = tab; if (!cab) return [];
+  const chaves = cab.map(h => semAcento(h));
+  return linhas.map(l => { const o = {}; chaves.forEach((k,i) => o[k] = (l[i]||"").trim()); return o; });
+}
+const campo = (o, ...nomes) => { for (const n of nomes){ const k = Object.keys(o).find(k => k.startsWith(n)); if (k && o[k]) return o[k]; } return ""; };
+
+async function carregarExtras(){
+  const hoje = agoraBR().date;
+  const [ev, eq, aj] = await Promise.all(["Eventos","Equipe","Ajuda"].map(a => lerAba(a).catch(() => [])));
+  EVENTOS = porCabecalho(ev).filter(o => campo(o,"evento") && ativo(campo(o,"ativo"))).map(o => ({
+    nome: esc2(campo(o,"evento")), data: lerData(campo(o,"data"), hoje), ini: lerHora(campo(o,"inicio")), fim: lerHora(campo(o,"fim")),
+    local: esc2(campo(o,"local")), cidade: esc2(campo(o,"cidade")), cat: esc2(campo(o,"categoria")), desc: esc2(campo(o,"descri")),
+    link: ehLink(campo(o,"link")) ? esc2(campo(o,"link")) : "", img: esc2(campo(o,"imagem"))
+  })).filter(e => e.data && e.data >= hoje).sort((a,b) => a.data - b.data || (a.ini||"").localeCompare(b.ini||""));
+  EQUIPE = porCabecalho(eq).filter(o => campo(o,"nome") && ativo(campo(o,"ativo"))).map(o => {
+    const ig = campo(o,"instagram");
+    const user = ig.replace(/^https?:\/\/(www\.)?instagram\.com\//i,"").replace(/^@/,"").replace(/[/?].*$/,"");
+    return { nome: esc2(campo(o,"nome")), funcao: esc2(campo(o,"funcao")), sobre: esc2(campo(o,"sobre")), foto: esc2(campo(o,"foto")),
+             ig: user ? { user: esc2(user), url: "https://instagram.com/" + encodeURIComponent(user) } : null };
+  });
+  AJUDA = porCabecalho(aj).filter(o => campo(o,"titulo")).map(o => ({ tipo: semAcento(campo(o,"tipo")), titulo: esc2(campo(o,"titulo")), texto: esc2(campo(o,"texto")) }));
+}
+
+const ddmm = d => `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}`;
+const faixa = (i,f) => i ? hora(i) + (f ? " às " + hora(f) : "") : "";
+const mapsBusca = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+const waLink = txt => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(txt)}`;
+
+function desenharEventos(){
+  const el = $("#eventos");
+  if (!EVENTOS.length){ el.outerHTML = `<div id="eventos" class="empty">Nenhum evento marcado por enquanto.<br><a class="btn green" href="${waLink("Olá! Quero saber dos próximos eventos da 045NAFOTO.")}" target="_blank" rel="noopener">Perguntar no WhatsApp</a></div>`; return; }
+  el.innerHTML = EVENTOS.map(e => {
+    const onde = [e.local, e.cidade].filter(Boolean).join(", ");
+    return `<article class="ev"><div class="cover">${e.img?`<img src="${e.img}" alt="" loading="lazy">`:""}
+      <div class="datebox"><b>${String(e.data.getDate()).padStart(2,"0")}</b><span>${MESES[e.data.getMonth()]}</span></div>${e.cat?`<span class="cat">${e.cat}</span>`:""}</div>
+      <div class="body"><h3>${e.nome}</h3><div class="meta">
+        <span>${ico.clock} ${DIAS[e.data.getDay()]}, ${ddmm(e.data)}${e.ini?` · ${faixa(e.ini,e.fim)}`:""}</span>${onde?`<span>📍 ${onde}</span>`:""}</div>
+        ${e.desc?`<p class="desc">${e.desc}</p>`:""}
+        <div class="actions">${e.link?`<a class="btn primary" style="background:var(--navy);color:#fff;border-color:var(--navy)" href="${e.link}" target="_blank" rel="noopener">Ver evento →</a>`:""}
+        ${onde?`<a class="btn" href="${mapsBusca(onde)}" target="_blank" rel="noopener">${ico.nav} Como chegar</a>`:""}</div></div></article>`;
+  }).join("");
+}
+
+function fimDeSemana(){
+  const n = agoraBR(), dias = [];
+  const add = k => { const d = new Date(n.date); d.setDate(d.getDate()+k); dias.push(d); };
+  if (n.wd === 6){ add(0); add(1); } else if (n.wd === 0){ add(0); } else { add(6-n.wd); add(7-n.wd); }
+  return dias;
+}
+function desenharAgenda(){
+  const dias = fimDeSemana();
+  const hojeTxt = ddmm(agoraBR().date);
+  const html = dias.map(d => {
+    const wd = d.getDay();
+    const itens = [
+      ...PONTOS.filter(p => p.horario.dias.includes(wd)).map(p => ({ ini: p.horario.inicio, fim: p.horario.fim, tipo: "ponto", p })),
+      ...EVENTOS.filter(e => e.data.getTime() === d.getTime()).map(e => ({ ini: e.ini || "", fim: e.fim, tipo: "evento", e }))
+    ].sort((a,b) => (a.ini||"99").localeCompare(b.ini||"99"));
+    const lista = itens.length ? itens.map(i => {
+      const tempo = `<div class="time">${i.ini?hora(i.ini):"—"}${i.fim?`<small>até ${hora(i.fim)}</small>`:""}</div>`;
+      if (i.tipo === "ponto"){
+        const p = i.p, cor = GRUPOS[p.grupo].cor;
+        return `<div class="slot">${tempo}<div class="info"><h3>${p.nome} <span class="tag ponto" style="background:${cor}22;color:#0f172a">${GRUPOS[p.grupo].nome}</span></h3>
+          <p class="desc">${p.descricao}</p><div class="actions"><button class="btn" data-vermapa="${p.id}">${ico.cam} Ver no mapa</button>
+          <a class="btn" href="${rota(p)}" target="_blank" rel="noopener">${ico.nav} Como chegar</a></div></div></div>`;
+      }
+      const e = i.e, onde = [e.local, e.cidade].filter(Boolean).join(", ");
+      return `<div class="slot">${tempo}<div class="info"><h3>${e.nome} <span class="tag">Evento${e.cat?` · ${e.cat}`:""}</span></h3>
+        ${onde?`<p class="desc">📍 ${onde}</p>`:""}<div class="actions">${e.link?`<a class="btn" href="${e.link}" target="_blank" rel="noopener">Ver evento →</a>`:""}
+        ${onde?`<a class="btn" href="${mapsBusca(onde)}" target="_blank" rel="noopener">${ico.nav} Como chegar</a>`:""}</div></div></div>`;
+    }).join("") : `<div class="empty">Nada marcado para este dia.</div>`;
+    return `<div class="day"><h2>${DIAS_PL[wd].slice(0,-1)}, ${ddmm(d)}${ddmm(d)===hojeTxt?" <small>hoje</small>":""}</h2>${lista}</div>`;
+  }).join("");
+  $("#agenda").innerHTML = html;
+}
+
+function desenharEquipe(){
+  const el = $("#equipe");
+  if (!EQUIPE.length){ el.innerHTML = `<div class="empty">Em breve.</div>`; return; }
+  el.innerHTML = EQUIPE.map(m => {
+    const ini = m.nome.replace(/\(.*?\)/g,"").trim().split(/\s+/).map(x => x[0]).slice(0,2).join("").toUpperCase();
+    return `<div class="person"><div class="avatar">${m.foto?`<img src="${m.foto}" alt="">`:ini}</div><h3>${m.nome}</h3>
+      ${m.funcao?`<div class="role">${m.funcao}</div>`:""}${m.sobre?`<p class="desc">${m.sobre}</p>`:""}
+      ${m.ig?`<div class="actions"><a class="btn primary" style="background:var(--navy);color:#fff;border-color:var(--navy)" href="${m.ig.url}" target="_blank" rel="noopener">Instagram @${m.ig.user}</a></div>`:""}</div>`;
+  }).join("");
+}
+
+function desenharAjuda(){
+  const passos = AJUDA.filter(a => a.tipo.startsWith("passo")), perguntas = AJUDA.filter(a => a.tipo.startsWith("pergunta"));
+  $("#ajuda").innerHTML =
+    (passos.length ? `<ol class="steps">${passos.map(a => `<li><h3>${a.titulo}</h3><p class="desc">${a.texto}</p></li>`).join("")}</ol>` : "") +
+    (perguntas.length ? `<div class="faq"><h2>Dúvidas frequentes</h2>${perguntas.map(a => `<details><summary>${a.titulo}</summary><p>${a.texto}</p></details>`).join("")}</div>` : "") +
+    `<div class="help-cta"><h2>Pronto para ver suas fotos?</h2><div class="actions" style="margin:0">
+      <a class="btn" href="${CONFIG.site}" target="_blank" rel="noopener">Ir para o site →</a>
+      <a class="btn green" href="${waLink("Olá! Preciso de ajuda para comprar minhas fotos.")}" target="_blank" rel="noopener">Ajuda no WhatsApp</a></div></div>`;
+}
+
+/* ===================== abas ===================== */
+const HEROS = {
+  mapa:    ["Pontos fixos de fotografia", "Onde a 045 fotografa", "Passe por um destes pontos nos dias e horários indicados e depois encontre suas fotos no site, até pela selfie."],
+  agenda:  ["Agenda", "Fim de semana da 045", "Onde a gente vai estar fotografando neste fim de semana: pontos fixos e eventos."],
+  eventos: ["Agenda", "Próximos eventos", "Eventos que a 045NAFOTO vai cobrir. Passou por lá? Suas fotos ficam no site."],
+  equipe:  ["Quem fotografa", "Nossa equipe", "Os fotógrafos por trás das suas fotos."],
+  ajuda:   ["Ajuda", "Como comprar suas fotos", "Do álbum ao download, passo a passo."]
+};
+let abaAtual = "mapa";
+function mostrarAba(nome){
+  if (!HEROS[nome]) nome = "mapa";
+  abaAtual = nome;
+  document.querySelectorAll(".tab").forEach(t => t.hidden = t.id !== "tab-" + nome);
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === nome));
+  const [e,t,x] = HEROS[nome]; $("#heroEyebrow").textContent = e; $("#heroTitle").textContent = t; $("#heroText").textContent = x;
+  if (location.hash.slice(1) !== nome) history.replaceState(null, "", nome === "mapa" ? location.pathname + location.search.replace(/[?&]ponto=[^&]*/,"") : "#" + nome);
+  if (nome === "mapa") setTimeout(() => map.invalidateSize(), 50);
+  const bt = document.querySelector(`[data-tab="${nome}"]`), bar = bt.parentElement;
+  bar.scrollTo({ left: bt.offsetLeft - (bar.clientWidth - bt.offsetWidth) / 2, behavior: "smooth" });
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { mostrarAba(b.dataset.tab); scrollTo({ top: 0, behavior: "smooth" }); });
+window.addEventListener("hashchange", () => mostrarAba(location.hash.slice(1) || "mapa"));
+document.addEventListener("click", e => { const b = e.target.closest("[data-vermapa]"); if (b) abrir(b.dataset.vermapa); });
+
+/* ===================== início ===================== */
 $("#list").innerHTML = '<p class="desc">Carregando pontos…</p>';
+["agenda","eventos","equipe","ajuda"].forEach(id => $("#"+id).innerHTML = '<p class="desc">Carregando…</p>');
 map.setView([-25.29,-54.06], 11);
-carregarPontos().then(() => {
-  $("#list").innerHTML = "";
-  desenhar();
+mostrarAba(location.hash.slice(1) || "mapa");
+Promise.all([
+  carregarPontos().then(() => { $("#list").innerHTML = ""; desenhar(); })
+    .catch(() => { $("#list").innerHTML = '<p class="desc">Não foi possível carregar os pontos agora. Tente de novo em instantes ou chame no WhatsApp.</p>'; }),
+  carregarExtras()
+]).then(() => {
+  desenharAgenda(); desenharEventos(); desenharEquipe(); desenharAjuda();
   const q = new URLSearchParams(location.search).get("ponto");
   if (q) setTimeout(() => abrir(q), 400);
-}).catch(() => {
-  $("#list").innerHTML = '<p class="desc">Não foi possível carregar os pontos agora. Tente de novo em instantes ou chame no WhatsApp.</p>';
 });
 </script>
 </body>
