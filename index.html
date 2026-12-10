@@ -7,7 +7,9 @@
 <meta name="description" content="Mapa dos pontos fixos onde a 045NAFOTO fotografa, com dias e horários.">
 <meta property="og:title" content="Onde a 045NAFOTO fotografa">
 <meta property="og:description" content="Pontos fixos, dias e horários. Passou por lá? Suas fotos estão no 045nafoto.com.br">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src https://docs.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -220,7 +222,7 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
 <script>
 /* =====================================================================
    Os pontos vêm da planilha "Site 045": aba "Pontos" (locais) e aba "Grupos" (link do álbum).
@@ -588,7 +590,7 @@ const HEROS = {
 };
 let abaAtual = "mapa";
 function mostrarAba(nome){
-  if (!HEROS[nome]) nome = "mapa";
+  if (!Object.prototype.hasOwnProperty.call(HEROS, nome)) nome = "mapa";
   abaAtual = nome;
   document.querySelectorAll(".tab").forEach(t => t.hidden = t.id !== "tab-" + nome);
   document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === nome));
