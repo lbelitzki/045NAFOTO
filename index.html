@@ -31,9 +31,6 @@
   .eyebrow{color:var(--cyan);font-family:"Barlow Condensed",sans-serif;font-weight:600;letter-spacing:3px;font-size:15px;text-transform:uppercase}
   h1{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(32px,5vw,52px);line-height:1;margin:4px 0 8px;text-transform:uppercase}
   .hero p{margin:0;max-width:640px;color:#cbd5e1;font-size:15px;line-height:1.5}
-  .legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-  .chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);padding:6px 12px;border-radius:999px;font-size:13px;cursor:pointer;color:#fff;font-family:inherit}
-  .chip[aria-pressed="false"]{opacity:.45}
   .dot{width:10px;height:10px;border-radius:50%}
 
   main{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:380px 1fr;gap:20px;padding:20px}
@@ -125,7 +122,6 @@
     <div class="eyebrow">Pontos fixos de fotografia</div>
     <h1>Onde a 045 fotografa</h1>
     <p>Passe por um destes pontos nos dias e horários indicados e depois encontre suas fotos no site, até pela selfie.</p>
-    <div class="legend" id="legend"></div>
   </div>
 </header>
 
@@ -155,7 +151,7 @@
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 /* =====================================================================
-   Os pontos vêm da planilha "Site 045", aba "Pontos".
+   Os pontos vêm da planilha "Site 045": aba "Pontos" (locais) e aba "Grupos" (link do álbum).
    Para mudar um ponto, edite a planilha: a página lê de lá toda vez que abre.
    ===================================================================== */
 const CONFIG = {
@@ -163,7 +159,8 @@ const CONFIG = {
   mensagemWhats: "Olá! Vi o mapa de pontos da 045NAFOTO e tenho uma dúvida.",
   site: "https://045nafoto.com.br",
   planilha: "10J-YHGc--YTPcZNDob7kER51gTkqq_QEPx5f6nUt2iI",
-  aba: "Pontos",
+  abaPontos: "Pontos",
+  abaGrupos: "Grupos",
   cores: ["#22c55e","#33bfe6","#f59e0b","#a855f7","#ef4444","#14b8a6","#ec4899"],
   horario: { dias: [0], inicio: "08:00", fim: "11:00" }   // usado quando a planilha deixa dias/horário em branco
 };
@@ -198,38 +195,50 @@ function lerCoord(t){
   return m ? [parseFloat(m[1]), parseFloat(m[2])] : null;
 }
 
-async function carregarPontos(){
-  const url = `https://docs.google.com/spreadsheets/d/${CONFIG.planilha}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(CONFIG.aba)}&t=${Date.now()}`;
-  let txt;
+async function lerAba(aba){
+  const url = `https://docs.google.com/spreadsheets/d/${CONFIG.planilha}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(aba)}&t=${Date.now()}`;
+  const chave = "045-" + aba;
   try {
     const r = await fetch(url, { cache: "no-store" });
     if (!r.ok) throw new Error(r.status);
-    txt = await r.text();
-    localStorage.setItem("pontos045", txt);
+    const txt = await r.text();
+    localStorage.setItem(chave, txt);
+    return lerCSV(txt);
   } catch (e) {
-    txt = localStorage.getItem("pontos045");
+    const txt = localStorage.getItem(chave);
     if (!txt) throw e;
+    return lerCSV(txt);
   }
-  const [cab, ...linhas] = lerCSV(txt);
+}
+
+async function carregarPontos(){
+  const [[cab, ...linhas], tabGrupos] = await Promise.all([lerAba(CONFIG.abaPontos), lerAba(CONFIG.abaGrupos).catch(() => [[]])]);
+  const esc = t => t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const grupos = {};
+  const novoGrupo = nome => ({ nome, cor: CONFIG.cores[Object.keys(grupos).length % CONFIG.cores.length], ultimoAlbum: null });
+  for (const l of tabGrupos.slice(1)){
+    const nome = esc((l[0] || "").trim()); if (!nome) continue;
+    const g = slug(nome); grupos[g] = novoGrupo(nome);
+    const url = (l[1] || "").trim();
+    if (/^https?:\/\//.test(url)) grupos[g].ultimoAlbum = { url: esc(url), data: esc((l[2] || "").trim()) };
+  }
   const col = nome => cab.findIndex(h => semAcento(h).startsWith(semAcento(nome)));
   const C = { ativo: col("ativo"), nome: col("nome"), grupo: col("grupo"), dias: col("dias"), ini: col("inicio"), fim: col("fim"),
-              coord: col("coord"), desc: col("descri"), foto: col("foto"), album: col("ultimo"), data: col("data") };
-  const esc = t => t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+              coord: col("coord"), desc: col("descri"), foto: col("foto") };
   const v = (l, k) => C[k] >= 0 ? esc((l[C[k]] || "").trim()) : "";
-  const grupos = {}, pontos = [], ids = {};
+  const pontos = [], ids = {};
   for (const l of linhas){
     const nome = v(l,"nome"); if (!nome) continue;
     if (!/^(true|verdadeiro|sim|x|1)$/i.test(v(l,"ativo"))) continue;
     const c = lerCoord(v(l,"coord")); if (!c) continue;
     const gNome = v(l,"grupo") || nome, g = slug(gNome);
-    if (!grupos[g]) grupos[g] = { nome: gNome, cor: CONFIG.cores[Object.keys(grupos).length % CONFIG.cores.length] };
+    if (!grupos[g]) grupos[g] = novoGrupo(gNome);
     let id = slug(nome); if (ids[id]) id += "-" + (++ids[id]); else ids[id] = 1;
     const dias = lerDias(v(l,"dias"));
     pontos.push({ id, grupo: g, nome, lat: c[0], lng: c[1], descricao: v(l,"desc"), foto: v(l,"foto"),
-      horario: { dias: dias.length ? dias : CONFIG.horario.dias, inicio: lerHora(v(l,"ini")) || CONFIG.horario.inicio, fim: lerHora(v(l,"fim")) || CONFIG.horario.fim },
-      ultimoAlbum: v(l,"album") ? { url: v(l,"album"), data: v(l,"data") } : null });
+      horario: { dias: dias.length ? dias : CONFIG.horario.dias, inicio: lerHora(v(l,"ini")) || CONFIG.horario.inicio, fim: lerHora(v(l,"fim")) || CONFIG.horario.fim } });
   }
-  for (const p of pontos) if (p.ultimoAlbum && !grupos[p.grupo].ultimoAlbum) grupos[p.grupo].ultimoAlbum = p.ultimoAlbum;
+  for (const g of Object.keys(grupos)) if (!pontos.some(p => p.grupo === g)) delete grupos[g];
   GRUPOS = grupos; PONTOS = pontos;
 }
 /* ===================================================================== */
@@ -239,7 +248,7 @@ const DIAS_PL = ["Domingos","Segundas","Terças","Quartas","Quintas","Sextas","S
 const $ = s => document.querySelector(s);
 const hora = h => h.replace(":00","h").replace(/^0/,"").replace(/:(\d\d)$/,"h$1");
 const horarioDe = p => p.horario || CONFIG.horario;
-const albumDe = p => p.ultimoAlbum || GRUPOS[p.grupo].ultimoAlbum || null;
+const albumDe = p => GRUPOS[p.grupo].ultimoAlbum;
 const textoHorario = p => { const h = horarioDe(p); return `${[...h.dias].sort((x,y)=>(x+6)%7-(y+6)%7).map(d=>DIAS_PL[d]).join(" e ")}, ${hora(h.inicio)} às ${hora(h.fim)}`; };
 
 function agoraBR(){
@@ -317,19 +326,9 @@ PONTOS.forEach(p => {
 if (PONTOS.length) map.fitBounds(L.latLngBounds(PONTOS.map(p => [p.lat,p.lng])), { padding:[50,50], maxZoom: 15 });
 else { map.setView([-25.29,-54.06], 11); $("#list").innerHTML = '<p class="desc">Nenhum ponto ativo no momento. Chame no WhatsApp para saber onde estaremos.</p>'; }
 
-/* legend + list */
-const legend = $("#legend"), list = $("#list");
+/* list */
+const list = $("#list");
 Object.entries(GRUPOS).forEach(([g,info]) => {
-  const b = document.createElement("button");
-  b.className = "chip"; b.setAttribute("aria-pressed","true");
-  b.innerHTML = `<span class="dot" style="background:${info.cor}"></span>${info.nome}`;
-  b.onclick = () => {
-    const on = b.getAttribute("aria-pressed") !== "true";
-    b.setAttribute("aria-pressed", on);
-    on ? layers[g].addTo(map) : map.removeLayer(layers[g]);
-    document.querySelectorAll(`[data-grupo="${g}"]`).forEach(el => el.style.display = on ? "" : "none");
-  };
-  legend.appendChild(b);
 
   const t = document.createElement("div");
   t.className = "group-title"; t.dataset.grupo = g;
